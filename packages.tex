@@ -1,5 +1,8 @@
 % Font related packages
 \usepackage[T1]{fontenc}
+% Computer Modern has no italic small caps (e.g. \abbrev inside a theorem).
+% Silently use the slanted ones, which LaTeX would pick anyway with a warning.
+\DeclareFontShape{T1}{cmr}{m}{scit}{<->ssub*cmr/m/scsl}{}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype} % To enable pdftex-specific typographic features
 \usepackage{pifont} % ZapfDingbats symbols
