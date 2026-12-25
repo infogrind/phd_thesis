@@ -1,6 +1,3 @@
-# Needed for pipefail, so that LaTeX errors are not hidden by 'tee'.
-SHELL = /bin/bash
-
 # Program names
 LATEXMK = latexmk
 # Stop at the first error instead of waiting for keyboard input.
@@ -88,8 +85,7 @@ force : clean all
 $(FORMATPDF) : $(JOBNAME)_%.pdf : $(JOBNAME)_%.tex subdirs mk_publications.pdf \
 	thesis.tex ipgthesis.cls packages.tex tikzstyles.tex theoremdefs.tex \
 	title.tex title_book.tex $(wildcard ch_*.tex) $(BIBFILE)
-	set -o pipefail; $(LATEXMK) -dependents $(LATEXMKFLAGS) $< 2>&1 \
-		| tee $(JOBNAME)_$*.deplist
+	$(LATEXMK) $(LATEXMKFLAGS) $<
 
 # Only needed for mk_publications.bbl, which is included in the CV.
 mk_publications.pdf : mk_publications.tex $(BIBFILE)
@@ -101,7 +97,7 @@ SUBDIRS += figures
 
 # If you want specific files to be deleted upon 'make clean', add them to the
 # variable CLEAN.
-CLEAN += $(JOBNAME)*-figure.* $(JOBNAME)*.dep $(JOBNAME)*.deplist
+CLEAN += $(JOBNAME)*-figure.*
 
 ################################################################################
 # Default rule section
@@ -130,7 +126,7 @@ $(SUBDIRS) :
 
 ## Compile latex to pdf
 #%.pdf : %.tex
-#	$(LATEXMK) -dependents -g -pdf $< 2>&1 | tee $*.deplist
+#	$(LATEXMK) -g -pdf $<
 
 ## Compile latex to postscript
 #%.ps : %.tex
