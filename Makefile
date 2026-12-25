@@ -1,11 +1,19 @@
+# Needed for pipefail, so that LaTeX errors are not hidden by 'tee'.
+SHELL = /bin/bash
+
 # Program names
 LATEXMK = latexmk
+# Stop at the first error instead of waiting for keyboard input.
+LATEXMKFLAGS = -pdf -g -interaction=nonstopmode -halt-on-error
 EPSTOPDF = epstopdf
 FIG2DEV = fig2dev
 MATLAB = matlab
 BIBFILE = $(shell kpsewhich -progname bibtex mkbiblio.bib)
 
 JOBNAME = thesis
+
+# The versions of the thesis. For each FORMAT there is a file thesis_FORMAT.tex.
+FORMATS = ebook booklet epfl
 
 # Extensions of temporary files used by latex; these will be removed when
 # 'make clean' is called
@@ -16,7 +24,7 @@ TEXFILES=$(wildcard *.tex)
 TEXPDF=$(patsubst %.tex,%.pdf,$(TEXFILES))
 TEXPS=$(patsubst %.tex,%.ps,$(TEXFILES))
 
-JOBPDF=$(JOBNAME).pdf
+FORMATPDF=$(patsubst %,$(JOBNAME)_%.pdf,$(FORMATS))
 
 # Create variables used for xfig targets
 FIGFILES=$(wildcard *.fig)
@@ -57,7 +65,10 @@ PSTARGETS += $(TEXPS)
 #
 # PS files for all .tex files in the directory
 #   all : $(PSTARGETS)
-all : $(JOBPDF)
+all : $(FORMATPDF)
+
+# Allow building a single version, e.g. 'make ebook'.
+$(FORMATS) : % : $(JOBNAME)_%.pdf
 	
 # The following line allows you to type 'make force'; forcing a rebuild of
 # anything regardless of existing files/timestamps
@@ -71,9 +82,18 @@ force : clean all
 #   paper.ps : channelfig.ps channelfig_t  (assuming channelfig.fig exists)
 #
 # etc...
-thesis.pdf : subdirs thesis.tex packages.tex tikzstyles.tex theoremdefs.tex \
-	$(wildcard ch_*.tex) mk_publications.tex $(BIBFILE)
-	$(LATEXMK) -dependents -pdf -g 2>&1 | tee $(JOBNAME).deplist
+#
+# Each version uses its own job name and thus its own auxiliary files, so they
+# can be built in parallel (make -j3).
+$(FORMATPDF) : $(JOBNAME)_%.pdf : $(JOBNAME)_%.tex subdirs mk_publications.pdf \
+	thesis.tex ipgthesis.cls packages.tex tikzstyles.tex theoremdefs.tex \
+	title.tex title_book.tex $(wildcard ch_*.tex) $(BIBFILE)
+	set -o pipefail; $(LATEXMK) -dependents $(LATEXMKFLAGS) $< 2>&1 \
+		| tee $(JOBNAME)_$*.deplist
+
+# Only needed for mk_publications.bbl, which is included in the CV.
+mk_publications.pdf : mk_publications.tex $(BIBFILE)
+	$(LATEXMK) $(LATEXMKFLAGS) $<
 
 
 # Add here subdirectories where you would like 'make' to run recursively. 
@@ -81,7 +101,7 @@ SUBDIRS += figures
 
 # If you want specific files to be deleted upon 'make clean', add them to the
 # variable CLEAN.
-CLEAN += $(JOBNAME)-figure.*
+CLEAN += $(JOBNAME)*-figure.* $(JOBNAME)*.dep $(JOBNAME)*.deplist
 
 ################################################################################
 # Default rule section
@@ -96,8 +116,8 @@ clean : cleansubdirs localclean
 
 localclean :
 	rm -Rf $(TEXPS) $(TEXPDF) $(FIGPDF) $(EPSPDF) $(FIGPS) $(FIG_T) 	\
-		$(MPDF) $(MPS) $(LATEXAUX) $(CLEAN) $(JOBNAME).*.gnuplot \
-	$(JOBNAME).*.table ; \
+		$(MPDF) $(MPS) $(LATEXAUX) $(CLEAN) $(JOBNAME)*.gnuplot \
+	$(JOBNAME)*.table ; \
 	$(LATEXMK) -C
 
 cleansubdirs : 
@@ -139,5 +159,5 @@ $(SUBDIRS) :
 	$(MATLAB) -nodisplay -nojvm < $< > /dev/null
 
 # Phony targets
-.PHONY : all clean subdirs $(SUBDIRS)
+.PHONY : all force clean localclean cleansubdirs subdirs $(SUBDIRS) $(FORMATS)
 	

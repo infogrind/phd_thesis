@@ -3,8 +3,16 @@
 %     Created: Tue Jan 12 11:00 AM 2010 C
 % Last Change: Tue Jan 12 11:00 AM 2010 C
 %
-\documentclass[booklet]{ipgthesis}
-%\documentclass[a4paper]{lcavthesis}
+% The format (ebook, booklet or epfl) is set by the wrapper files thesis_*.tex.
+% Compiling this file directly gives the ebook version.
+\providecommand{\thesisformat}{ebook}
+\PassOptionsToClass{\thesisformat}{ipgthesis}
+% The booklet is printed on A4 and cut, so it needs crop marks.
+\def\bookletformat{booklet}
+\ifx\thesisformat\bookletformat
+  \PassOptionsToClass{showtrims}{ipgthesis}
+\fi
+\documentclass{ipgthesis}
 
 % All external packages
 \input{packages}
@@ -29,11 +37,12 @@
 
 \title{Strategies for Delay-Limited Source-Channel Coding}
 \author{Marius Kleiner}
-\date{28 April, 2010}
+\date{9 July, 2010}
 
 \begin{document}
+\forepfl{}{\trimLmarks}
 \frontmatter
-\input{title}
+\forepfl{\input{title}}{\input{title_book}}
 
 \input{ack}
 \input{abstract}

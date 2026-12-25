@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ASSUMPTIONS:
-# - Thesis dependency file is called thesis.deplist (can be changed below).
+# - Thesis dependency file is called thesis_epfl.deplist (can be changed below).
 # - This script is run in a directory called thesis.
 # - In the current directory's parent directory, there is NO file called
 #   thesis.tar, otherwise it will be overwritten. 
@@ -20,7 +20,7 @@ TMPDIR=${TEMP-/tmp}
 BASEDIR=`ruby -e 'puts (0...12).map{?a.+(rand(26)).chr}.join()'`
 TARGETDIR="$TMPDIR/$BASEDIR" 
 LATEXARC=thesis_latexdeps.tar.gz
-LATEXDEPS=thesis.deplist
+LATEXDEPS=thesis_epfl.deplist
 
 # Very conservative: Never overwrite an existing archive.
 # This could be changed, e.g. by adding a timestamp to the filename.
@@ -30,7 +30,7 @@ if [ -e $TARGET ]; then
 fi
 
 # Prepare everything.
-# Run make, this will also create a file "thesis.deplist" that is required.
+# Run make, this will also create a file "thesis_epfl.deplist" that is required.
 echo "Building thesis..."
 if make; then
     echo "Successfully built thesis."

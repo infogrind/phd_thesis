@@ -151,7 +151,7 @@ restructuring effort.
 
 Suppose now that your programming language supports object-oriented programming
 (as \matlab\ does\footnote{at least the more recent releases})
-and that you have implemented |run_simulation()|, along with the functions it
+and that you have implemented |run_sim|\-|u|\-|la|\-|tion()|, along with the functions it
 calls, as \emph{methods} of the class |Simulation|, as shown in
 \lstref{objectsim}. Creating a new simulation with an alternative |decode()|
 function now couldn't be easier: just create a \emph{derived class}\footnote{In
@@ -362,7 +362,7 @@ on:
     |Performance|\-|Processor|.
 \end{enumerate}
 All this work was done by |Performance|\-|Processor| and the base class
-|Practical|\-|Scheme|, leaving us free to focus on the essential stuff.
+|Prac|\forepfl{\-}{}|ti|\forepfl{\-}{}|cal|\-|Scheme|, leaving us free to focus on the essential stuff.
 (\secref{impoverview} explains in detail how the above steps are performed.)
 
 
@@ -482,7 +482,7 @@ created and attached to the performance processor. Since this output module
 writes its output to a file, we have to specify a file name in \lineref{4}.
 Afterwards, we can call |process()| just as before.\footnote{Unsurprisingly,
 Figures~\ref{fig:uncoded} and~\ref{fig:shannonscheme} have in fact been created
-using \Verb+Matlab+\-\Verb+FilePlotModule+.}
+using \Verb+Matlab+\-\Verb+File+\-\Verb+Plot+\-\Verb+Module+.}
 
 \urldef{\pgfplotsurl}\url{http://pgfplots.sourceforge.net/}
 There is another output module, called |PGFPlotsOutputModule|. It produces a
@@ -883,7 +883,7 @@ range of SNR values. All scheme processors derive from |SchemeProcessor|, a
 simplified implementation of which is given in \lstref{schemeprocessor}. 
 
 \begin{listing}
-  \CodeInput{figures/matlab/SchemeProcessor.minc}
+  \CodeInput{figures/matlab/SchemeProcessor\forepfl{_epfl}{}.minc}
   \caption{Simplified implementation of the \texttt{SchemeProcessor} class.}
   \label{lst:schemeprocessor}
 \end{listing}
@@ -1208,7 +1208,7 @@ Custom scheme processors are implemented by creating a new class derived from
   This method is called before the actual processing starts. It can be used \eg\
   to allocate data structures to save simulation data.
 
-  |SchemeProcessor| provides the useful helper function |nb_schemes()|, which
+  |SchemeProcessor| provides \forepfl{}{the }useful helper function\forepfl{,}{} |nb_schemes()|, which
   returns the number of schemes that have been passed to |process()|. In
   addition, |length(obj.snr)| gives you the number of values in the SNR range.
 \end{method}
